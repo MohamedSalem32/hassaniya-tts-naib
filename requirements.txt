@@ -1,0 +1,6 @@
+# Installed by the notebook (Kaggle, Python 3.13, CUDA)
+f5-tts @ git+https://github.com/SWivid/F5-TTS.git@1.1.7
+huggingface_hub>=1.0,<2.0
+soundfile
+transformers
+pandas
