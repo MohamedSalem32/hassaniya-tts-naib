@@ -1,0 +1,50 @@
+[
+ {
+  "set": "speech",
+  "system": "baseline",
+  "cer": 0.143,
+  "cer_strict": 0.166,
+  "spk_sim": 0.901,
+  "dur_err_s": 0.007
+ },
+ {
+  "set": "speech",
+  "system": "finetuned",
+  "cer": 0.157,
+  "cer_strict": 0.185,
+  "spk_sim": 0.897,
+  "dur_err_s": 0.007
+ },
+ {
+  "set": "speech",
+  "system": "original",
+  "cer": 0.142,
+  "cer_strict": 0.17,
+  "spk_sim": 0.971,
+  "dur_err_s": 0.0
+ },
+ {
+  "set": "unseen",
+  "system": "baseline",
+  "cer": 0.153,
+  "cer_strict": 0.164,
+  "spk_sim": 0.892,
+  "dur_err_s": NaN
+ },
+ {
+  "set": "unseen",
+  "system": "finetuned",
+  "cer": 0.116,
+  "cer_strict": 0.128,
+  "spk_sim": 0.91,
+  "dur_err_s": NaN
+ },
+ {
+  "set": "unseen",
+  "system": "real_speaker",
+  "cer": 0.155,
+  "cer_strict": 0.174,
+  "spk_sim": 0.907,
+  "dur_err_s": NaN
+ }
+]

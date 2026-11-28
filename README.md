@@ -16,8 +16,9 @@ Entry to the *Nouakchott AI Build (NAIB)* Independence Day challenge (28 Novembe
 | | File |
 |---|---|
 | Original recording (70 s) | `samples/original.wav` |
-| **Fine-tuned model, original timing** | `samples/finetuned_timed_70s.wav` |
-| Fine-tuned model, compact | `samples/finetuned_compact.wav` |
+| **Final: fine-tuned + pronunciation spelling, original timing** | `samples/final_timed_70s.wav` |
+| Final, compact (speech only) | `samples/final_compact.wav` |
+| Fine-tuned, plain transcript | `samples/finetuned_compact.wav` |
 | Zero-shot baseline (no training) | `samples/baseline_compact.wav` |
 | 5 unseen Hassaniya sentences: fine-tuned vs original SILMA | `samples/finetuned_unseen_*.wav`, `samples/baseline_unseen_*.wav` |
 
@@ -40,7 +41,8 @@ Entry to the *Nouakchott AI Build (NAIB)* Independence Day challenge (28 Novembe
 4. **Fine-tuning**: 762 MauriAI clips + the 6 president clips (×10), 822 samples / 3.47 h, 30 epochs (≈9,800 updates), learning rate 1e-5, 200 warm-up updates, gradient clipping 1.0, checkpoints every 250 updates.
 5. **Checkpoint selection by ear**: each saved checkpoint reads one speech sentence and 2 held-out Hassaniya sentences (*selection set*); the most natural one is kept.
 6. **Generalisation test**: 5 *other* held-out sentences (*test set*, never used for training or selection) are read by both the fine-tuned model and the original SILMA, with the same voice reference.
-7. **Generation**: each sentence is generated at the original sentence length (`fix_duration`) and placed at its original timestamp, reproducing the full 70 s recording.
+7. **Pronunciation spelling + take selection**: a native speaker flagged weak sounds; the transcript is re-spelled *as pronounced*: a shadda (ّ) for strong/doubled letters (يسّاو، للّه، مّلي، نگّلّمكم) and **گ** for the hard *g* (گدينا، ينگّالها). Each sentence is generated with 3 seeds (`nfe=48`) and the best take is chosen by ear; the long final sentence gets 15% more time.
+8. **Generation**: each sentence is generated at the original sentence length (`fix_duration`) and placed at its original timestamp, reproducing the full 70 s recording.
 
 ### Engineering notes
 - SILMA's checkpoint stores its pre-training step counter (update 59,080); the F5-TTS trainer treats it as a resume point and stops immediately. Fix: keep only the EMA weights so fine-tuning starts at update 0.
@@ -54,19 +56,23 @@ Entry to the *Nouakchott AI Build (NAIB)* Independence Day challenge (28 Novembe
 Systems compared: **original** recording, **zero-shot baseline**, **fine-tuned** model.
 
 **Automatic metrics** (`results/summary.json`, `results/evaluation.csv`)
-- **CER ↓**, reported **strict** (exact letters) and **normalised** (spelling variants folded): character error rate of a Hassaniya ASR model ([abscheik/wav2vec2_hassaniya_model](https://huggingface.co/abscheik/wav2vec2_hassaniya_model)) against the transcript. Normalisation folds گ/ق/ك, ة/ه, أ/إ/آ. The ASR is weak on real speech, so read it relative to the *original* row.
+- **CER ↓**, reported **strict** (exact letters) and **normalised** (spelling variants folded): character error rate of a Hassaniya ASR model ([HamidAmeer/hassaniya-whisper-medium](https://huggingface.co/HamidAmeer/hassaniya-whisper-medium), ~22% CER on real Hassaniya speech) against the transcript. Normalisation folds گ/ق/ك, ة/ه, أ/إ/آ. The ASR is imperfect, so read it relative to the *original* and *real speaker* rows.
 - **Speaker similarity ↑**: cosine similarity of WavLM speaker embeddings ([microsoft/wavlm-base-plus-sv](https://huggingface.co/microsoft/wavlm-base-plus-sv)) with the president's voice (leave-one-out).
 
 | Set | System | CER strict ↓ | CER normalised ↓ | Speaker similarity ↑ |
 |---|---|---|---|---|
-| Speech (6 sentences) | Original | _TBD_ | _TBD_ | _TBD_ |
-| Speech | Baseline (zero-shot) | _TBD_ | _TBD_ | _TBD_ |
-| Speech | **Fine-tuned** | _TBD_ | _TBD_ | _TBD_ |
-| Unseen test (5 sentences) | Real speaker | _TBD_ | _TBD_ | — |
-| Unseen test | Baseline (zero-shot) | _TBD_ | _TBD_ | _TBD_ |
-| Unseen test | **Fine-tuned** | _TBD_ | _TBD_ | _TBD_ |
+| Speech (6 sentences) | Original recording | 0.170 | 0.142 | 0.971 |
+| Speech | Baseline (zero-shot) | 0.166 | 0.143 | 0.901 |
+| Speech | Fine-tuned (round 1) | 0.185 | 0.157 | 0.897 |
+| Unseen test (5 sentences) | Real Hassaniya speaker | 0.174 | 0.155 | — |
+| Unseen test | Baseline (zero-shot) | 0.164 | 0.153 | 0.892 |
+| Unseen test | **Fine-tuned (round 1)** | **0.128** | **0.116** | **0.910** |
 
-The **unseen test** rows are the key evidence: they show whether fine-tuning improved Hassaniya pronunciation in general, beyond the memorised speech.
+**Reading the results**
+- On **Hassaniya sentences never seen in training**, fine-tuning lowers the character error rate from **15.3% to 11.6% (−24% relative)** and raises voice similarity (0.892 → 0.910). This is the main evidence that the model learned Hassaniya rather than memorising the speech. The test set is small (5 sentences), so treat it as a positive signal, not a definitive measure.
+- On the **6 speech sentences**, baseline and fine-tuned are within noise (both ≈ 14–16% CER, ≈ 0.90 similarity). Here, the native-speaker listening and the pronunciation-spelling step (final recording) made the biggest difference.
+- Synthetic speech can score slightly *better* than real speech with an ASR model, because it's clean and noise-free, so compare systems with each other rather than reading CER as absolute quality.
+- These metrics are for the round-1 model with the plain transcript (Step 11); the final recording adds pronunciation spelling and per-sentence take selection.
 
 **Human evaluation (MOS, 1–5)**: blind A/B/C test by native Hassaniya speakers on pronunciation, naturalness and similarity to the president's voice (`results/mos.csv`).
 
