@@ -100,4 +100,4 @@ Systems compared: **original** recording, **zero-shot baseline**, **fine-tuned**
 - Training data: MauriAI Hassaniya Read Speech v1, **CC BY-NC 4.0**, so the fine-tuned model is released for **non-commercial use only**.
 - Original recording and the 6 clips cut from it: published by NAIB for this challenge and included here only for reproducibility; they will be removed on request.
 
-**Author:** Mohamed Mohamed Salem · Data Science engineer (ESPRIT)
+**Author:** Mohamed Mohamed Salem · Data Science engineer · ESPRIT (Tunis) & École Supérieure Polytechnique (ESP), Nouakchott
